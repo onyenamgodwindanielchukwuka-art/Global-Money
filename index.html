@@ -106,6 +106,7 @@ async function loadAdminApplications(){
     line.append(label,open);docsBox.append(line);
    }
   });
+  const actions=document.createElement("div");actions.className="admin-actions";
   if(app.application_status==="verified"){
    const prep=document.createElement("button");prep.type="button";prep.className="secondary small-action";prep.textContent="Prepare wallet";
    prep.addEventListener("click",async()=>{
@@ -116,7 +117,8 @@ async function loadAdminApplications(){
     if(!error)prep.textContent="Wallet prepared";
     prep.disabled=false;
    });
-   const actions=document.createElement("div");actions.className="admin-actions";actions.append(prep);
+   actions.append(prep);
+  }
   ["under_review","needs_information","verified","rejected"].forEach(next=>{
    const btn=document.createElement("button");btn.type="button";btn.className="secondary small-action";btn.textContent=next.replaceAll("_"," ");
    btn.addEventListener("click",async()=>{
