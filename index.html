@@ -77,21 +77,20 @@ async function loadAccountRecords(user){
  $("transaction-count").textContent=txs.error?"—":(txs.data?.length||0);
 }
 async function loadAdminCredentialReadiness(){
- const box=$("admin-credential-readiness");const {data,error}=await client.rpc("admin_get_partner_credential_readiness");box.replaceChildren();
- if(error){box.textContent="Credential readiness unavailable: "+error.message;return}
- (data||[]).forEach(p=>{
-  const card=document.createElement("article");card.className="record-card";
-  const head=document.createElement("div");head.className="record-head";
-  const name=document.createElement("strong");name.textContent=p.display_name;
-  const state=document.createElement("span");state.className="record-status";state.textContent=p.credentials_configured?"Credentials configured":"Credentials missing";
-  head.append(name,state);
-  const env=document.createElement("p");env.textContent="Environment: "+p.environment+" · Integration: "+p.integration_status.replaceAll("_"," ");
-  const refs=document.createElement("p");refs.textContent="Required backend secret names: "+(p.secret_reference_names||[]).join(", ");
-  const tested=document.createElement("p");tested.textContent="Sandbox connection: "+(p.sandbox_connection_tested?(p.last_test_outcome||"tested"):"Not tested");
-  if(p.last_tested_at){const date=document.createElement("small");date.textContent="Last test: "+moneyDate(p.last_tested_at);card.append(head,env,refs,tested,date)}else card.append(head,env,refs,tested);
-  box.append(card);
- });
+ const box=$("admin-credential-readiness");const {data,error}=await client.functions.invoke("provider-credential-readiness",{method:"GET"});
+ box.replaceChildren();
+ if(error){box.textContent="Secure credential check unavailable: "+error.message;return}
+ const card=document.createElement("article");card.className="record-card";
+ const head=document.createElement("div");head.className="record-head";
+ const name=document.createElement("strong");name.textContent="Flutterwave sandbox";
+ const state=document.createElement("span");state.className="record-status";state.textContent=data?.credentials_present?"Secrets detected":"Secrets not configured";
+ head.append(name,state);
+ const details=document.createElement("p");details.textContent="Secret presence: "+Object.entries(data?.required_secrets||{}).map(([key,value])=>key+": "+(value?"present":"missing")).join(" · ");
+ const test=document.createElement("p");test.textContent="Provider connection test: "+(data?.connection_tested?"Completed":"Not tested");
+ const note=document.createElement("p");note.textContent=data?.note||"No payment requests have been made.";
+ card.append(head,details,test,note);box.append(card);
 }
+
 async function loadAdminPartnerCentre(){
  const box=$("admin-partner-centre");const {data,error}=await client.rpc("admin_get_partner_integration_centre");
  box.replaceChildren();
